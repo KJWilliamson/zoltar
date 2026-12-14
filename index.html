@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Zoltar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#2a1408;
+    --gold:#d9a441; --gold-bright:#f4c95d; --gold-deep:#9a6a1c;
+    --red:#8e1f2f; --red-deep:#5c1220; --red-bright:#b72b3f;
+    --night:#160a12; --panel:#241019; --panel-line:#5a2c33;
+    --parchment:#f3e3bd; --parchment-2:#e8d29e;
+    --text:#f5e8d0; --muted:#cdb59a;
+    --bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--text);
+    font-family:"Spectral", Georgia, serif;
+    background:
+      radial-gradient(1100px 620px at 50% -8%, #4a1630 0%, rgba(74,22,48,0) 60%),
+      radial-gradient(800px 500px at 88% 108%, #3a1020 0%, rgba(58,16,32,0) 55%),
+      linear-gradient(180deg,#1d0b16 0%, var(--night) 55%, #10060d 100%);
+    min-height:100dvh;
+    padding: 18px 14px calc(30px + var(--bottom));
+    overflow-x:hidden;
+  }
+  /* scattered carnival stars behind everything */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, #f4c95d 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 84% 12%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 68% 34%, #f4c95d 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 26% 62%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 92% 58%, #f4c95d 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 6% 84%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 46% 8%, #f4c95d 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 38% 92%, #ffe9b0 50%, transparent 51%);
+  }
+  .wrap{ max-width:1120px; margin:0 auto; position:relative; }
+  .layout{ display:grid; grid-template-columns:1fr; gap:22px; align-items:start; }
+  @media (min-width:920px){
+    .layout{ grid-template-columns:minmax(0,540px) minmax(0,1fr); gap:34px; }
+    .machine-col{ position:sticky; top:16px; }
+  }
+
+  /* ---------- THE CABINET ---------- */
+  .machine-col{ display:flex; flex-direction:column; align-items:center; }
+  .cabinet{
+    width:min(100%,520px);
+    background:linear-gradient(180deg,#7c1d2c 0%,#5c1220 34%,#47101d 100%);
+    border:3px solid var(--gold-deep);
+    border-radius:190px 190px 22px 22px;
+    box-shadow:
+      inset 0 0 0 3px rgba(244,201,93,.35),
+      inset 0 0 42px rgba(0,0,0,.55),
+      0 26px 60px rgba(0,0,0,.65),
+      0 0 70px rgba(183,43,63,.22);
+    padding:14px 14px 16px;
+    position:relative;
+  }
+  .cabinet::after{ /* carved gold pinstripe */
+    content:""; position:absolute; inset:7px; border:1.5px solid rgba(244,201,93,.45);
+    border-radius:182px 182px 17px 17px; pointer-events:none;
+  }
+  .sign{ text-align:center; padding:8px 8px 2px; position:relative; z-index:2; }
+  .sign .bulbs{ display:flex; justify-content:center; gap:clamp(7px,2.4vw,14px); margin-bottom:2px; }
+  .sign h1{
+    margin:0; font-family:"Cinzel Decorative","Cinzel",serif; font-weight:900;
+    font-size:clamp(44px,11vw,66px); letter-spacing:.14em; line-height:1;
+    color:var(--gold-bright);
+    text-shadow:0 2px 0 #7a5210, 0 4px 0 rgba(0,0,0,.45), 0 0 26px rgba(244,201,93,.45);
+  }
+  .sign .tag{
+    font-family:"Cinzel",serif; font-size:clamp(10px,2.6vw,13px); letter-spacing:.42em;
+    color:#f0d9a8; margin-top:5px; text-transform:uppercase;
+  }
+  .bulb{
+    width:11px; height:11px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 32%, #fff6d8, #f4c95d 55%, #b9822a);
+    box-shadow:0 0 9px 2px rgba(244,201,93,.75);
+    animation:chase 1.15s ease-in-out infinite alternate;
+  }
+  .bulb:nth-child(even){ animation-delay:.57s; }
+  @keyframes chase{
+    from{ opacity:.38; box-shadow:0 0 2px 0 rgba(244,201,93,.25); }
+    to{ opacity:1; box-shadow:0 0 11px 3px rgba(244,201,93,.85); }
+  }
+  .cabinet.asking .bulb{ animation-duration:.16s; }
+  .cabinet.asking .bulb:nth-child(even){ animation-delay:.08s; }
+
+  .glass-row{ display:flex; align-items:stretch; gap:8px; margin-top:12px; position:relative; z-index:2; }
+  .bulb-col{ display:flex; flex-direction:column; justify-content:space-around; padding:14px 0; }
+  .glass{
+    flex:1; min-width:0; position:relative; overflow:hidden;
+    border:3px solid var(--gold-deep);
+    border-radius:150px 150px 14px 14px;
+    box-shadow:inset 0 0 0 2px rgba(244,201,93,.5), inset 0 -30px 50px rgba(0,0,0,.5);
+    background:#141b3a;
+  }
+  .glass svg{ display:block; width:100%; height:auto; }
+  .glass .shine{
+    position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(112deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, transparent 42%, transparent 78%, rgba(255,255,255,.07) 100%);
+  }
+  .glass .vignette{
+    position:absolute; inset:0; pointer-events:none;
+    box-shadow:inset 0 0 46px rgba(0,0,0,.55);
+    border-radius:inherit;
+  }
+
+  /* Zoltar himself */
+  .figure{ transform-origin:240px 300px; animation:sway 6.5s ease-in-out infinite; }
+  @keyframes sway{ 0%,100%{ transform:rotate(-.55deg) translateY(0);} 50%{ transform:rotate(.55deg) translateY(3px);} }
+  .cabinet.speaking .figure{ animation:nod .62s ease-in-out infinite; }
+  @keyframes nod{ 0%,100%{ transform:rotate(-.4deg) translateY(0);} 50%{ transform:rotate(.4deg) translateY(4px);} }
+  .mouth{ transform-origin:240px 284px; }
+  .cabinet.speaking .mouth{ animation:talk .24s ease-in-out infinite alternate; }
+  @keyframes talk{ from{ transform:scaleY(.45);} to{ transform:scaleY(1.9);} }
+  .plume{ transform-origin:292px 66px; animation:plume 4.4s ease-in-out infinite; }
+  @keyframes plume{ 0%,100%{ transform:rotate(-2deg);} 50%{ transform:rotate(3deg);} }
+  .ball-glow{ opacity:.35; transition:opacity .4s; }
+  .cabinet.asking .ball-glow, .cabinet.speaking .ball-glow{ opacity:.95; }
+  .ball-stars{ transform-origin:240px 448px; animation:spin 26s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .twinkle{ animation:tw 2.6s ease-in-out infinite alternate; }
+  .twinkle.d{ animation-delay:1.3s; }
+  @keyframes tw{ from{ opacity:.25;} to{ opacity:1;} }
+
+  /* base panel: plaque, coin slot, card slot */
+  .base{
+    margin-top:12px; position:relative; z-index:2;
+    background:linear-gradient(180deg,#6d1828,#4c0f1c);
+    border:2px solid var(--gold-deep); border-radius:14px;
+    box-shadow:inset 0 0 0 2px rgba(244,201,93,.30), inset 0 10px 24px rgba(0,0,0,.45);
+    padding:12px 14px 14px;
+  }
+  .base-top{ display:flex; align-items:center; gap:12px; }
+  .plaque{
+    flex:1; text-align:center; padding:8px 6px;
+    background:linear-gradient(180deg,#f0d08a,#c99637 55%,#a87a26);
+    border:2px solid #7a5210; border-radius:9px;
+    box-shadow:inset 0 1px 0 #fff3cf, inset 0 -2px 5px rgba(90,58,5,.55);
+    color:#3d2703; font-family:"Cinzel",serif; font-weight:700;
+    font-size:clamp(12px,3.4vw,16px); letter-spacing:.22em; text-transform:uppercase;
+  }
+  .coin-slot{ text-align:center; flex:none; width:52px; position:relative; }
+  .coin-slot .slot{
+    width:9px; height:38px; margin:0 auto; border-radius:5px;
+    background:linear-gradient(90deg,#1c0d06,#000 55%,#2c1a0c);
+    border:2px solid var(--gold); box-shadow:0 0 0 2px rgba(0,0,0,.35), inset 0 0 6px #000;
+  }
+  .coin-slot .lbl{ font-family:"Cinzel",serif; font-size:9px; letter-spacing:.18em; color:#f0d9a8; margin-top:4px; text-transform:uppercase; }
+  .coin{
+    position:absolute; left:50%; top:-46px; width:30px; height:30px; margin-left:-15px;
+    border-radius:50%; display:grid; place-items:center;
+    background:radial-gradient(circle at 35% 30%, #ffeeb8, #e8b94e 58%, #9a6a1c);
+    border:2px solid #7a5210; color:#5c3d05; font-family:"Cinzel",serif; font-weight:900; font-size:15px;
+    opacity:0; pointer-events:none; z-index:3;
+  }
+  .coin.drop{ animation:drop .72s cubic-bezier(.55,-0.1,.7,1) forwards; }
+  @keyframes drop{
+    0%{ opacity:0; transform:translateY(0) rotateY(0deg) scale(1); }
+    14%{ opacity:1; }
+    72%{ opacity:1; transform:translateY(40px) rotateY(72deg) scale(.92); }
+    100%{ opacity:0; transform:translateY(52px) rotateY(88deg) scale(.7); }
+  }
+  .card-slot{
+    margin-top:13px; height:14px; border-radius:7px; position:relative;
+    background:linear-gradient(180deg,#0d0508,#241016 70%);
+    border:2px solid var(--gold-deep);
+    box-shadow:inset 0 4px 9px #000, 0 1px 0 rgba(244,201,93,.35);
+  }
+  .card-slot::after{
+    content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(72%,300px); height:4px; border-radius:2px; background:#000;
+    box-shadow:0 0 7px rgba(244,201,93,.0); transition:box-shadow .3s;
+  }
+  .cabinet.asking .card-slot::after{ box-shadow:0 0 12px 2px rgba(244,201,93,.8); }
+
+  /* the fortune card, emerging from the slot */
+  .card-tray{
+    width:min(100%,520px); display:grid; grid-template-rows:0fr;
+    transition:grid-template-rows .55s cubic-bezier(.3,1.25,.45,1);
+  }
+  .card-tray.open{ grid-template-rows:1fr; }
+  .card-clip{ overflow:hidden; min-height:0; }
+  .fortune-card{
+    margin:0 auto; width:min(92%,400px);
+    background:
+      radial-gradient(120% 90% at 50% 0%, #faf0d2 0%, var(--parchment) 55%, var(--parchment-2) 100%);
+    color:var(--ink); border-radius:4px 4px 12px 12px;
+    border:2px solid #b08a3e;
+    box-shadow:inset 0 0 0 4px rgba(176,138,62,.28), inset 0 0 34px rgba(146,104,38,.30), 0 20px 40px rgba(0,0,0,.55);
+    padding:20px 22px 18px; text-align:center; position:relative;
+    transform:translateY(-104%) rotate(-1.2deg);
+    transition:transform .6s cubic-bezier(.25,1.35,.4,1);
+  }
+  .card-tray.open .fortune-card{ transform:translateY(0) rotate(-.6deg); }
+  .fortune-card .fc-head{
+    font-family:"Cinzel Decorative","Cinzel",serif; font-weight:900; letter-spacing:.24em;
+    font-size:15px; color:#7c1d2c;
+  }
+  .fortune-card .fc-rule{ display:flex; align-items:center; gap:9px; margin:9px 6px 11px; color:#a87a26; font-size:12px; }
+  .fortune-card .fc-rule::before,.fortune-card .fc-rule::after{ content:""; flex:1; height:1.5px; background:linear-gradient(90deg,transparent,#b08a3e,transparent); }
+  .fortune-card .fc-q{ font-style:italic; color:#6b4a1e; font-size:15.5px; margin:0 0 8px; overflow-wrap:anywhere; }
+  .fortune-card .fc-fortune{ font-size:20px; line-height:1.42; font-weight:600; margin:0; overflow-wrap:anywhere; }
+  .stamp{
+    display:none; margin:15px auto 2px; width:fit-content;
+    font-family:"Cinzel",serif; font-weight:900; letter-spacing:.3em; text-indent:.3em;
+    font-size:25px; padding:5px 18px 4px; border:3.5px double currentColor; border-radius:7px;
+    transform:rotate(-6deg); mix-blend-mode:multiply;
+  }
+  .stamp.show{ display:block; animation:stampin .34s cubic-bezier(.2,2.2,.4,1) .38s both; }
+  .stamp.yes{ color:#1e6b3a; } .stamp.no{ color:#a11f31; }
+  @keyframes stampin{ from{ transform:rotate(-16deg) scale(2.1); opacity:0;} to{ transform:rotate(-6deg) scale(1); opacity:.92;} }
+  .lucky{ margin-top:15px; }
+  .lucky .lbl{ font-family:"Cinzel",serif; font-size:10.5px; letter-spacing:.34em; text-transform:uppercase; color:#7c5a1e; }
+  .lucky .nums{ display:flex; justify-content:center; gap:7px; margin-top:7px; flex-wrap:wrap; }
+  .lucky .num{
+    width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+    font-family:"Cinzel",serif; font-weight:900; font-size:15px; color:#fff8e2;
+    background:radial-gradient(circle at 33% 28%, #d94b60, #8e1f2f 62%, #5c1220);
+    border:2px solid #b08a3e; box-shadow:0 3px 7px rgba(60,30,0,.35);
+  }
+  .fc-actions{ margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .burst{ position:absolute; inset:-6px; pointer-events:none; opacity:0; }
+  .card-tray.open .burst{ animation:burst .8s ease-out .18s both; }
+  @keyframes burst{ 0%{ opacity:0; transform:scale(.86);} 25%{ opacity:1;} 100%{ opacity:0; transform:scale(1.12);} }
+  .burst i{
+    position:absolute; width:7px; height:7px; border-radius:50%;
+    background:radial-gradient(circle,#fff3cf,#f4c95d 70%,transparent);
+    box-shadow:0 0 10px 3px rgba(244,201,93,.8);
+  }
+
+  /* ---------- CONTROLS ---------- */
+  .panel{
+    background:linear-gradient(180deg, rgba(58,24,38,.92), rgba(36,16,25,.96));
+    border:1.5px solid var(--panel-line); border-radius:18px;
+    box-shadow:inset 0 1px 0 rgba(244,201,93,.18), 0 18px 44px rgba(0,0,0,.5);
+    padding:20px 18px;
+  }
+  .panel h2{
+    margin:0 0 4px; font-family:"Cinzel",serif; font-weight:700; letter-spacing:.12em;
+    font-size:19px; color:var(--gold-bright); text-transform:uppercase;
+  }
+  .panel .sub{ margin:0 0 16px; color:var(--muted); font-size:15.5px; line-height:1.45; }
+  .q-label{ display:block; font-family:"Cinzel",serif; font-size:11.5px; letter-spacing:.3em; text-transform:uppercase; color:#e8cf9e; margin-bottom:8px; }
+  .q-input{
+    width:100%; min-height:54px; padding:13px 15px; border-radius:12px;
+    background:#170a11; color:var(--text); border:1.5px solid #6b3a40;
+    font-family:"Spectral",serif; font-size:18px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .q-input::placeholder{ color:#9a7f68; font-style:italic; }
+  .q-input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(217,164,65,.25); }
+  .q-input.shake{ animation:shake .4s ease; border-color:#d94b60; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 55%{transform:translateX(6px);} 80%{transform:translateX(-3px);} }
+  .examples{ display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+  .chip{
+    min-height:38px; padding:8px 13px; border-radius:999px; cursor:pointer;
+    background:rgba(244,201,93,.08); color:#ecd9ae; border:1px solid rgba(217,164,65,.45);
+    font-family:"Spectral",serif; font-style:italic; font-size:14.5px;
+  }
+  .chip:active{ background:rgba(244,201,93,.2); }
+
+  .flavors{ margin-top:20px; }
+  .flavor-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .flavor{
+    min-height:64px; padding:10px 6px 9px; border-radius:13px; cursor:pointer; text-align:center;
+    background:#1c0d15; color:var(--muted); border:1.5px solid #54303a;
+    font-family:"Spectral",serif; transition:all .18s;
+  }
+  .flavor .fname{ display:block; font-family:"Cinzel",serif; font-weight:700; letter-spacing:.1em; font-size:15.5px; color:#e8cf9e; text-transform:uppercase; }
+  .flavor .fdesc{ display:block; font-size:12.5px; font-style:italic; margin-top:3px; line-height:1.25; }
+  .flavor[aria-checked="true"]{
+    background:linear-gradient(180deg,#7c1d2c,#5c1220); color:#f3dfba;
+    border-color:var(--gold); box-shadow:0 0 0 2px rgba(217,164,65,.3), 0 8px 20px rgba(0,0,0,.45);
+  }
+  .flavor[aria-checked="true"] .fname{ color:var(--gold-bright); }
+
+  .ask-btn{
+    width:100%; min-height:62px; margin-top:20px; border-radius:15px; cursor:pointer;
+    font-family:"Cinzel Decorative","Cinzel",serif; font-weight:900; letter-spacing:.16em;
+    font-size:19px; color:#3d2703; text-transform:uppercase;
+    background:linear-gradient(180deg,#f7d98a,#e0ac45 52%,#b9822a);
+    border:2px solid #7a5210;
+    box-shadow:inset 0 1px 0 #fff6d8, inset 0 -3px 8px rgba(90,58,5,.5), 0 12px 28px rgba(0,0,0,.5), 0 0 26px rgba(217,164,65,.25);
+    transition:transform .12s, filter .15s;
+  }
+  .ask-btn:active{ transform:translateY(2px) scale(.995); }
+  .ask-btn:disabled{ filter:saturate(.45) brightness(.82); cursor:wait; }
+
+  .voice-row{ display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .voice-toggle{
+    display:inline-flex; align-items:center; gap:10px; min-height:46px; padding:8px 14px 8px 10px;
+    border-radius:999px; cursor:pointer; background:#1c0d15; color:#ecd9ae;
+    border:1.5px solid #54303a; font-family:"Cinzel",serif; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .voice-toggle .track{
+    width:46px; height:26px; border-radius:999px; flex:none; position:relative;
+    background:#3a1c26; border:1.5px solid #6b3a40; transition:background .2s;
+  }
+  .voice-toggle .knob{
+    position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffeeb8, #d9a441 65%, #9a6a1c);
+    transition:left .2s;
+  }
+  .voice-toggle[aria-pressed="true"] .track{ background:#7c1d2c; border-color:var(--gold); }
+  .voice-toggle[aria-pressed="true"] .knob{ left:22px; }
+  .ghost-btn{
+    min-height:46px; padding:9px 16px; border-radius:999px; cursor:pointer;
+    background:transparent; color:#ecd9ae; border:1.5px solid rgba(217,164,65,.55);
+    font-family:"Cinzel",serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+  }
+  .ghost-btn:active{ background:rgba(244,201,93,.14); }
+  .ghost-btn:disabled{ opacity:.38; cursor:default; }
+  .fc-actions .ghost-btn{ color:#7c1d2c; border-color:#a87a26; background:rgba(255,250,232,.5); min-height:44px; }
+  .status{ min-height:24px; margin:12px 2px 0; color:var(--muted); font-style:italic; font-size:15px; line-height:1.4; }
+
+  /* ---------- HISTORY ---------- */
+  .history{ margin-top:22px; }
+  .history-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .history h2{ margin:0; }
+  .history .empty{ color:var(--muted); font-style:italic; margin:14px 2px 2px; font-size:15.5px; line-height:1.45; }
+  .history-list{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:11px; }
+  .hist-item{
+    background:linear-gradient(180deg,#f6e8c4,#ecd9ab); color:var(--ink);
+    border:1.5px solid #b08a3e; border-radius:10px; padding:13px 16px 12px;
+    box-shadow:inset 0 0 22px rgba(146,104,38,.22), 0 8px 20px rgba(0,0,0,.4);
+  }
+  .hist-item .hq{ font-style:italic; color:#6b4a1e; font-size:14.5px; margin:0 0 4px; overflow-wrap:anywhere; }
+  .hist-item .hf{ font-size:16.5px; font-weight:600; line-height:1.38; margin:0; overflow-wrap:anywhere; }
+  .hist-item .hmeta{
+    display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px;
+    font-family:"Cinzel",serif; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:#7c5a1e;
+  }
+  .hist-item .hmeta .hy{ color:#1e6b3a; font-weight:900; }
+  .hist-item .hmeta .hn{ color:#a11f31; font-weight:900; }
+
+  button:focus-visible, input:focus-visible{ outline:3px solid rgba(244,201,93,.75); outline-offset:2px; }
+
+  @media (max-width:480px){
+    body{ padding:12px 10px calc(24px + var(--bottom)); }
+    .cabinet{ padding:11px 10px 13px; border-radius:150px 150px 20px 20px; }
+    .glass{ border-radius:118px 118px 12px 12px; }
+    .bulb{ width:9px; height:9px; }
+    .bulb-col{ gap:2px; }
+    .panel{ padding:17px 14px; }
+    .flavor .fdesc{ font-size:11.5px; }
+    .fortune-card{ padding:17px 16px 15px; }
+    .fortune-card .fc-fortune{ font-size:18.5px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .figure,.plume,.ball-stars,.twinkle,.bulb{ animation:none !important; }
+    .cabinet.speaking .figure{ animation:none !important; }
+    .cabinet.speaking .mouth{ animation:talk .3s ease-in-out infinite alternate !important; }
+    .card-tray,.fortune-card{ transition-duration:.01s; }
+    .coin.drop{ animation-duration:.01s; }
+    .stamp.show{ animation:none; }
+    .card-tray.open .burst{ animation:none; opacity:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="layout">
+
+    <!-- ======== THE MACHINE ======== -->
+    <div class="machine-col">
+      <div class="cabinet" id="cabinet">
+        <div class="sign">
+          <div class="bulbs" id="topBulbs" aria-hidden="true"></div>
+          <h1>ZOLTAR</h1>
+          <div class="tag">Fortunes &middot; Wishes &middot; Fate</div>
+        </div>
+
+        <div class="glass-row">
+          <div class="bulb-col" data-bulbs="9" aria-hidden="true"></div>
+          <div class="glass" id="glass">
+            <svg viewBox="0 0 480 520" role="img" aria-label="Zoltar, a turbaned fortune teller with a great mustache, seated in his glass carnival cabinet with his hands over a crystal ball">
+              <defs>
+                <radialGradient id="room" cx="50%" cy="34%" r="85%">
+                  <stop offset="0%" stop-color="#2b3568"/><stop offset="55%" stop-color="#1a2148"/><stop offset="100%" stop-color="#0d1230"/>
+                </radialGradient>
+                <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#4c0f1c"/><stop offset="45%" stop-color="#a12336"/><stop offset="100%" stop-color="#5c1220"/>
+                </linearGradient>
+                <linearGradient id="curtainR" x1="1" y1="0" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#4c0f1c"/><stop offset="45%" stop-color="#a12336"/><stop offset="100%" stop-color="#5c1220"/>
+                </linearGradient>
+                <radialGradient id="skin" cx="50%" cy="38%" r="75%">
+                  <stop offset="0%" stop-color="#eec39a"/><stop offset="70%" stop-color="#dda878"/><stop offset="100%" stop-color="#c68d55"/>
+                </radialGradient>
+                <linearGradient id="turban" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f7d98a"/><stop offset="55%" stop-color="#e0ac45"/><stop offset="100%" stop-color="#b9822a"/>
+                </linearGradient>
+                <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#a12336"/><stop offset="60%" stop-color="#7c1d2c"/><stop offset="100%" stop-color="#4c0f1c"/>
+                </linearGradient>
+                <radialGradient id="ball" cx="38%" cy="30%" r="80%">
+                  <stop offset="0%" stop-color="#e6dcff"/><stop offset="34%" stop-color="#9d8ce8"/><stop offset="72%" stop-color="#4a3a9e"/><stop offset="100%" stop-color="#241a5e"/>
+                </radialGradient>
+                <radialGradient id="ballGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#b7a6ff" stop-opacity=".85"/><stop offset="100%" stop-color="#b7a6ff" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="ruby" cx="38%" cy="30%" r="80%">
+                  <stop offset="0%" stop-color="#ff8fa0"/><stop offset="55%" stop-color="#c81f3c"/><stop offset="100%" stop-color="#7c0f24"/>
+                </radialGradient>
+              </defs>
+
+              <rect x="0" y="0" width="480" height="520" fill="url(#room)"/>
+              <!-- stars & moons in his little room -->
+              <g fill="#f4c95d">
+                <circle class="twinkle" cx="96" cy="70" r="2.6"/><circle class="twinkle d" cx="150" cy="44" r="2"/>
+                <circle class="twinkle" cx="338" cy="48" r="2.4"/><circle class="twinkle d" cx="392" cy="92" r="2"/>
+                <circle class="twinkle" cx="76" cy="150" r="2"/><circle class="twinkle d" cx="408" cy="176" r="2.4"/>
+                <path class="twinkle" d="M118 108 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+                <path class="twinkle d" d="M366 132 l2.6 7 7 2.6 -7 2.6 -2.6 7 -2.6 -7 -7 -2.6 7 -2.6z"/>
+                <path d="M84 210 a17 17 0 1 0 12 29 a13.5 13.5 0 1 1 -12 -29z" opacity=".9"/>
+                <path d="M404 238 a14 14 0 1 0 10 24 a11 11 0 1 1 -10 -24z" opacity=".75"/>
+              </g>
+              <!-- velvet curtains -->
+              <path d="M0 0 H86 C64 90 58 200 66 320 C70 400 60 470 44 520 H0 Z" fill="url(#curtain)"/>
+              <path d="M480 0 H394 C416 90 422 200 414 320 C410 400 420 470 436 520 H480 Z" fill="url(#curtainR)"/>
+              <g stroke="rgba(0,0,0,.35)" stroke-width="5" fill="none" stroke-linecap="round">
+                <path d="M30 6 C22 140 26 330 18 512"/><path d="M58 4 C44 130 44 320 40 500"/>
+                <path d="M450 6 C458 140 454 330 462 512"/><path d="M422 4 C436 130 436 320 440 500"/>
+              </g>
+              <path d="M0 0 H480 V26 C380 52 100 52 0 26 Z" fill="#5c1220"/>
+              <path d="M0 26 C100 52 380 52 480 26" fill="none" stroke="#d9a441" stroke-width="4"/>
+              <g fill="#d9a441"><circle cx="60" cy="34" r="4"/><circle cx="140" cy="43" r="4"/><circle cx="240" cy="46" r="4"/><circle cx="340" cy="43" r="4"/><circle cx="420" cy="34" r="4"/></g>
+
+              <g class="figure">
+                <!-- robe -->
+                <path d="M78 520 C86 424 128 356 190 334 L240 322 L290 334 C352 356 394 424 402 520 Z" fill="url(#robe)"/>
+                <g fill="rgba(244,201,93,.30)">
+                  <path d="M128 420 l10 14 -10 14 -10 -14z"/><path d="M356 420 l10 14 -10 14 -10 -14z"/>
+                  <path d="M112 478 l9 12 -9 12 -9 -12z"/><path d="M370 478 l9 12 -9 12 -9 -12z"/>
+                  <circle cx="158" cy="382" r="5"/><circle cx="324" cy="382" r="5"/>
+                </g>
+                <!-- gold-trimmed opening of the robe -->
+                <path d="M196 330 L240 428 L284 330 L262 322 L240 386 L218 322 Z" fill="#3a2a6e"/>
+                <path d="M196 330 L240 428 L284 330" fill="none" stroke="#e8b94e" stroke-width="7" stroke-linejoin="round"/>
+                <path d="M205 334 L240 408 L275 334" fill="none" stroke="#8e1f2f" stroke-width="4" stroke-linejoin="round"/>
+                <!-- epaulettes -->
+                <path d="M104 396 C118 356 156 336 196 330 L200 356 C164 362 134 378 120 406 Z" fill="url(#turban)" stroke="#9a6a1c" stroke-width="2"/>
+                <path d="M376 396 C362 356 324 336 284 330 L280 356 C316 362 346 378 360 406 Z" fill="url(#turban)" stroke="#9a6a1c" stroke-width="2"/>
+                <!-- medallion -->
+                <path d="M212 336 Q240 378 268 336" fill="none" stroke="#e8b94e" stroke-width="4"/>
+                <circle cx="240" cy="372" r="16" fill="url(#turban)" stroke="#7a5210" stroke-width="2.5"/>
+                <circle cx="240" cy="372" r="8.5" fill="url(#ruby)"/>
+
+                <!-- neck & face -->
+                <rect x="216" y="282" width="48" height="56" rx="14" fill="#c68d55"/>
+                <ellipse cx="160" cy="228" rx="15" ry="24" fill="url(#skin)"/>
+                <ellipse cx="320" cy="228" rx="15" ry="24" fill="url(#skin)"/>
+                <circle cx="322" cy="258" r="9" fill="none" stroke="#e8b94e" stroke-width="4"/>
+                <ellipse cx="240" cy="216" rx="79" ry="94" fill="url(#skin)"/>
+                <ellipse cx="192" cy="248" rx="17" ry="11" fill="rgba(183,80,60,.20)"/>
+                <ellipse cx="288" cy="248" rx="17" ry="11" fill="rgba(183,80,60,.20)"/>
+
+                <!-- beard & mouth (mouth under the mustache, moves when he speaks) -->
+                <path d="M198 272 C202 322 220 350 240 352 C260 350 278 322 282 272 C264 292 216 292 198 272 Z" fill="#241a16"/>
+                <ellipse class="mouth" cx="240" cy="284" rx="13" ry="5.5" fill="#5b2318"/>
+                <!-- the great mustache -->
+                <path d="M240 262 C218 246 188 246 166 262 C182 264 186 280 202 284 C220 288 234 278 240 270 C246 278 260 288 278 284 C294 280 298 264 314 262 C292 246 262 246 240 262 Z" fill="#1d1410"/>
+                <path d="M196 262 C210 254 226 254 238 261 M284 262 C270 254 254 254 242 261" stroke="rgba(255,255,255,.16)" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                <!-- nose -->
+                <path d="M240 216 L231 246 Q240 255 251 246" fill="none" stroke="#b57c44" stroke-width="4.5" stroke-linecap="round"/>
+                <!-- eyes -->
+                <ellipse cx="206" cy="212" rx="18" ry="11" fill="#fff8ec"/>
+                <ellipse cx="274" cy="212" rx="18" ry="11" fill="#fff8ec"/>
+                <g id="pupils">
+                  <circle cx="206" cy="213" r="6.4" fill="#241207"/><circle cx="274" cy="213" r="6.4" fill="#241207"/>
+                  <circle cx="208.4" cy="210.6" r="2" fill="#fff"/><circle cx="276.4" cy="210.6" r="2" fill="#fff"/>
+                </g>
+                <path d="M187 208 Q206 196 225 208 M255 208 Q274 196 293 208" fill="none" stroke="#8a5a2c" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- brows -->
+                <path d="M182 192 Q206 178 230 190" fill="none" stroke="#1d1410" stroke-width="10" stroke-linecap="round"/>
+                <path d="M250 190 Q274 178 298 192" fill="none" stroke="#1d1410" stroke-width="10" stroke-linecap="round"/>
+
+                <!-- turban -->
+                <path class="plume" d="M288 74 C306 40 330 22 356 18 C344 44 330 66 306 82 Z" fill="#b72b3f"/>
+                <path d="M152 158 C140 76 186 30 240 30 C294 30 340 76 328 158 C296 134 184 134 152 158 Z" fill="url(#turban)"/>
+                <g fill="none" stroke="rgba(122,82,16,.55)" stroke-width="5" stroke-linecap="round">
+                  <path d="M168 128 C186 84 214 58 240 52"/><path d="M312 128 C294 84 266 58 240 52"/>
+                  <path d="M196 140 C208 104 224 84 240 78"/><path d="M284 140 C272 104 256 84 240 78"/>
+                </g>
+                <ellipse cx="158" cy="150" rx="20" ry="26" fill="url(#turban)" stroke="rgba(122,82,16,.6)" stroke-width="2.5"/>
+                <ellipse cx="322" cy="150" rx="20" ry="26" fill="url(#turban)" stroke="rgba(122,82,16,.6)" stroke-width="2.5"/>
+                <path d="M150 158 C184 132 296 132 330 158 L326 182 C292 158 188 158 154 182 Z" fill="#8e1f2f"/>
+                <path d="M150 158 C184 132 296 132 330 158" fill="none" stroke="#e8b94e" stroke-width="4"/>
+                <!-- jewel -->
+                <circle cx="240" cy="128" r="21" fill="url(#turban)" stroke="#7a5210" stroke-width="3"/>
+                <path d="M240 110 C252 122 254 134 240 148 C226 134 228 122 240 110 Z" fill="url(#ruby)"/>
+                <circle cx="234" cy="121" r="3.4" fill="rgba(255,255,255,.85)"/>
+                <path d="M240 92 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#f4c95d"/>
+
+                <!-- crystal ball -->
+                <circle class="ball-glow" cx="240" cy="448" r="104" fill="url(#ballGlow)"/>
+                <path d="M196 500 L284 500 L268 520 L212 520 Z" fill="url(#turban)" stroke="#7a5210" stroke-width="2"/>
+                <circle cx="240" cy="448" r="63" fill="url(#ball)"/>
+                <g class="ball-stars" fill="#ffeeb8">
+                  <circle cx="214" cy="424" r="2.6"/><circle cx="262" cy="410" r="2"/><circle cx="276" cy="452" r="2.6"/>
+                  <circle cx="228" cy="472" r="2"/><circle cx="200" cy="458" r="1.8"/><circle cx="252" cy="484" r="1.8"/>
+                  <path d="M240 430 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+                </g>
+                <path d="M196 470 C222 442 258 442 286 466" fill="none" stroke="rgba(230,220,255,.5)" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="216" cy="416" rx="17" ry="10" fill="rgba(255,255,255,.55)" transform="rotate(-28 216 416)"/>
+                <circle cx="240" cy="448" r="63" fill="none" stroke="rgba(230,220,255,.65)" stroke-width="2.5"/>
+
+                <!-- hands hovering over the ball -->
+                <g fill="url(#skin)" stroke="#b57c44" stroke-width="2">
+                  <path d="M120 470 C132 438 156 420 182 424 L176 452 C158 450 142 460 134 478 Z"/>
+                  <path d="M360 470 C348 438 324 420 298 424 L304 452 C322 450 338 460 346 478 Z"/>
+                </g>
+                <g stroke="#dda878" stroke-width="13" stroke-linecap="round" fill="none">
+                  <path d="M172 430 L196 446"/><path d="M178 446 L202 458"/><path d="M180 462 L202 470"/>
+                  <path d="M308 430 L284 446"/><path d="M302 446 L278 458"/><path d="M300 462 L278 470"/>
+                </g>
+                <circle cx="188" cy="452" r="6" fill="none" stroke="#e8b94e" stroke-width="3.5"/>
+                <circle cx="292" cy="452" r="6" fill="none" stroke="#e8b94e" stroke-width="3.5"/>
+              </g>
+            </svg>
+            <div class="shine" aria-hidden="true"></div>
+            <div class="vignette" aria-hidden="true"></div>
+          </div>
+          <div class="bulb-col" data-bulbs="9" aria-hidden="true"></div>
+        </div>
+
+        <div class="base">
+          <div class="base-top">
+            <div class="plaque">Your fortune awaits</div>
+            <div class="coin-slot" aria-hidden="true">
+              <div class="coin" id="coin">Z</div>
+              <div class="slot"></div>
+              <div class="lbl">25&cent;</div>
+            </div>
+          </div>
+          <div class="card-slot" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- fortune card tray -->
+      <div class="card-tray" id="cardTray">
+        <div class="card-clip">
+          <article class="fortune-card" id="fortuneCard" aria-live="polite">
+            <div class="burst" id="burst" aria-hidden="true"></div>
+            <div class="fc-head">Zoltar Speaks</div>
+            <div class="fc-rule" aria-hidden="true">&#10022;</div>
+            <p class="fc-q" id="cardQ"></p>
+            <p class="fc-fortune" id="cardFortune"></p>
+            <div class="stamp" id="stamp"></div>
+            <div class="lucky">
+              <div class="lbl">Lucky numbers</div>
+              <div class="nums" id="cardNums"></div>
+            </div>
+            <div class="fc-actions">
+              <button type="button" class="ghost-btn" id="hearBtn" hidden>Hear fortune</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== CONTROLS & HISTORY ======== -->
+    <div>
+      <section class="panel" aria-labelledby="askHead">
+        <h2 id="askHead">Ask Zoltar</h2>
+        <p class="sub">Drop in your coin, ask your question, and take the card from the slot. Yes-or-no questions get his stamp.</p>
+
+        <label class="q-label" for="question">Your question</label>
+        <input class="q-input" id="question" type="text" maxlength="160" autocomplete="off"
+               placeholder="Will my wish come true?" enterkeyhint="go">
+        <div class="examples" id="examples">
+          <button type="button" class="chip">Will my wish come true?</button>
+          <button type="button" class="chip">What should I focus on next?</button>
+          <button type="button" class="chip">Is luck on my side today?</button>
+        </div>
+
+        <div class="flavors">
+          <span class="q-label" id="flavorLabel">Fortune flavor</span>
+          <div class="flavor-row" role="radiogroup" aria-labelledby="flavorLabel" id="flavorRow">
+            <button type="button" class="flavor" role="radio" aria-checked="true" data-flavor="mystical">
+              <span class="fname">Mystical</span><span class="fdesc">moonlight &amp; omens</span>
+            </button>
+            <button type="button" class="flavor" role="radio" aria-checked="false" data-flavor="sassy">
+              <span class="fname">Sassy</span><span class="fdesc">he has opinions</span>
+            </button>
+            <button type="button" class="flavor" role="radio" aria-checked="false" data-flavor="sweet">
+              <span class="fname">Sweet</span><span class="fdesc">a kind word, always</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="ask-btn" id="askBtn">Insert coin &amp; ask</button>
+
+        <div class="voice-row">
+          <button type="button" class="voice-toggle" id="voiceToggle" aria-pressed="true">
+            <span class="track" aria-hidden="true"><span class="knob"></span></span>
+            <span id="voiceLabel">Voice on</span>
+          </button>
+          <button type="button" class="ghost-btn" id="testVoiceBtn">Hear Zoltar speak</button>
+        </div>
+        <p class="status" id="status" aria-live="polite">Zoltar is listening&hellip;</p>
+      </section>
+
+      <section class="panel history" aria-labelledby="histHead">
+        <div class="history-head">
+          <h2 id="histHead">Cards from this visit</h2>
+          <button type="button" class="ghost-btn" id="clearBtn" disabled>Clear history</button>
+        </div>
+        <p class="empty" id="histEmpty">No cards yet. Your fortunes from this visit will gather here.</p>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var cabinet=$("cabinet"), glass=$("glass"), pupils=$("pupils"), coin=$("coin");
+  var qInput=$("question"), askBtn=$("askBtn"), statusEl=$("status");
+  var cardTray=$("cardTray"), cardQ=$("cardQ"), cardFortune=$("cardFortune");
+  var stampEl=$("stamp"), cardNums=$("cardNums"), hearBtn=$("hearBtn");
+  var voiceToggle=$("voiceToggle"), voiceLabel=$("voiceLabel"), testVoiceBtn=$("testVoiceBtn");
+  var clearBtn=$("clearBtn"), histEmpty=$("histEmpty"), historyList=$("historyList");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* bulbs */
+  function addBulbs(el,n){ for(var i=0;i<n;i++){ var b=document.createElement("span"); b.className="bulb"; el.appendChild(b);} }
+  addBulbs($("topBulbs"), 9);
+  var cols=document.querySelectorAll("[data-bulbs]");
+  for(var c=0;c<cols.length;c++) addBulbs(cols[c], parseInt(cols[c].getAttribute("data-bulbs"),10));
+  /* star burst around the card */
+  var burst=$("burst");
+  [[4,10],[16,2],[34,6],[55,0],[74,4],[90,10],[96,38],[94,72],[86,94],[64,99],[40,97],[14,93],[3,68],[2,36]].forEach(function(p){
+    var i=document.createElement("i"); i.style.left=p[0]+"%"; i.style.top=p[1]+"%"; burst.appendChild(i);
+  });
+
+  /* his eyes follow your pointer */
+  var raf=null;
+  document.addEventListener("pointermove", function(e){
+    if(raf) return;
+    raf=requestAnimationFrame(function(){
+      raf=null;
+      var r=glass.getBoundingClientRect();
+      var dx=(e.clientX-(r.left+r.width/2))/Math.max(r.width,1);
+      var dy=(e.clientY-(r.top+r.height*0.42))/Math.max(r.height,1);
+      dx=Math.max(-1,Math.min(1,dx)); dy=Math.max(-1,Math.min(1,dy));
+      pupils.setAttribute("transform","translate("+(dx*5).toFixed(1)+" "+(dy*3.4).toFixed(1)+")");
+    });
+  }, {passive:true});
+
+  /* ---------- fortunes ---------- */
+  var FORTUNES={
+    mystical:[
+      "The moon keeps your secret a little longer, but the tide is already turning in your favor.",
+      "A door you stopped knocking on is quietly unlocking itself. Listen for the click.",
+      "The stars have rearranged themselves around a decision you have been postponing.",
+      "What looks like a detour is the road. The map was drawn by someone who knows you.",
+      "An old wish returns wearing new clothes. Do not send it away for looking unfamiliar.",
+      "The crystal clouds, then clears: patience now buys you a much better answer later.",
+      "Someone is thinking of you at this very moment, and the thought is a kind one.",
+      "Your luck travels by night and arrives by morning. Leave a light on for it.",
+      "The veil is thin around a small, ordinary moment this week. That is where the magic hides.",
+      "You are closer to the answer than the question makes it feel. Breathe, then look again.",
+      "A shadow you feared is only your own strength, standing between you and the sun.",
+      "The fates are shuffling the deck in your favor. Play the hand you are dealt with flair.",
+      "What you release this week makes room for what has been waiting to find you.",
+      "An omen is coming disguised as a coincidence. You will know it when it winks.",
+      "The river does not hurry, yet everything arrives. Borrow its confidence.",
+      "Your name is being spoken in a room you have not entered yet. Walk in like you belong."
+    ],
+    sassy:[
+      "Zoltar has seen your search history of the soul. Bold. The fates approve, mostly.",
+      "You already know the answer. You just wanted a man in a turban to say it out loud.",
+      "The crystal ball says: stop rehearsing the argument in the shower. You win it anyway.",
+      "Luck is coming, but she is taking her time because you keep checking the door.",
+      "That plan of yours? Half genius, half chaos. Zoltar respects the ratio.",
+      "The stars have spoken, and they also say drink some water and go to bed at a normal hour.",
+      "Someone owes you an apology and a snack. Collect the snack first; it is more reliable.",
+      "Your aura is doing the most. Tone it down and the good stuff can finally get a word in.",
+      "Zoltar peered into the future and saw you pretending this was your plan all along. It works.",
+      "The fates have notes. Minor notes. Mostly about that one text you keep drafting.",
+      "You are not stuck, you are dramatically paused. There is a difference, and it is timing.",
+      "A windfall approaches, but so does a bill with excellent timing. Stay smug, stay ready.",
+      "The ball is cloudy because even it needs a moment after that question. Proceed anyway.",
+      "Your enemies are tired, your luck is rested, and your hair looks fine. Advance.",
+      "Zoltar consulted the ancient scrolls. They said: hydrate, then conquer.",
+      "That thing you are avoiding will take twenty minutes. The dread is doing overtime for free."
+    ],
+    sweet:[
+      "You are more loved than you know, and some of that love is about to say so out loud.",
+      "A small kindness you forgot you gave is on its way back to you, with interest.",
+      "The road ahead has a soft place to land. You do not have to be brave every minute.",
+      "Someone is proud of you and has not found the right moment to tell you. It is coming.",
+      "Your heart has carried a lot and stayed tender. That is not weakness; that is the whole gift.",
+      "A cozy surprise is folded into an ordinary day this week. Keep your eyes open for it.",
+      "You deserve the good version of this story, and it is the one being written.",
+      "Rest is not falling behind. Even the moon takes nights off from being full.",
+      "An old friend thinks of you fondly more often than you would ever guess.",
+      "The thing you are hoping for hopes for you a little bit too. Meet it halfway.",
+      "You make rooms warmer just by being in them. The fates have noticed, even if you have not.",
+      "A gentle answer is on its way. You will not have to chase it or earn it twice.",
+      "Your future self is grateful you kept going through the hard part. Keep going a little more.",
+      "There is more sweetness ahead than behind. Save room.",
+      "You are allowed to want good things out loud. Zoltar heard you, and so did the stars.",
+      "Whatever today brought, tomorrow is bringing a softer answer."
+    ]
+  };
+  var lastIdx={mystical:-1,sassy:-1,sweet:-1};
+  var flavor="mystical";
+  var voiceOn=true;
+  var history=[];           /* this visit only — kept in memory, never saved */
+  var current=null;         /* the card currently out of the slot */
+  var asking=false;
+  var askToken=0;
+
+  function pickFortune(f){
+    var arr=FORTUNES[f], i;
+    do{ i=Math.floor(Math.random()*arr.length); }while(arr.length>1 && i===lastIdx[f]);
+    lastIdx[f]=i; return arr[i];
+  }
+  function luckyNumbers(){
+    var pool=[], out=[], i;
+    for(i=1;i<=49;i++) pool.push(i);
+    for(i=0;i<6;i++){ out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+    return out.sort(function(a,b){return a-b;});
+  }
+  function isYesNo(q){
+    var s=q.trim().toLowerCase();
+    return /^(will|would|can|could|should|shall|do|does|did|is|are|am|was|were|have|has|had|may|might|must)\b/.test(s)
+        || /\bor not\b/.test(s);
+  }
+
+  /* ---------- Zoltar's voice ----------
+     One single utterance, spoken synchronously inside the tap itself.
+     iPhones silently refuse speech that starts from a timer or a form
+     submit, so the ask button (and Enter) call speak() directly. */
+  var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+  var voices=[];
+  function loadVoices(){ if(synth){ try{ voices=synth.getVoices()||[]; }catch(e){ voices=[]; } } }
+  if(synth){ loadVoices(); synth.addEventListener && synth.addEventListener("voiceschanged", loadVoices); }
+  function pickVoice(){
+    if(!voices.length) loadVoices();
+    var prefs=["daniel","david","george","arthur","brian","ryan","christopher","eric","guy","james","fred","alex","male","google uk english male"];
+    var en=voices.filter(function(v){ return /^en([-_]|$)/i.test(v.lang||""); });
+    var pool=en.length?en:voices;
+    for(var p=0;p<prefs.length;p++){
+      for(var i=0;i<pool.length;i++){
+        if((pool[i].name||"").toLowerCase().indexOf(prefs[p])!==-1) return pool[i];
+      }
+    }
+    return pool[0]||null;
+  }
+  var speakTimer=null, statusTimer=null;
+  function stopSpeaking(){
+    if(speakTimer){ clearTimeout(speakTimer); speakTimer=null; }
+    if(statusTimer){ clearTimeout(statusTimer); statusTimer=null; }
+    cabinet.classList.remove("speaking");
+    if(synth){ try{ synth.cancel(); }catch(e){} }
+  }
+  function speak(text, f){
+    if(!voiceOn) return;
+    if(!synth){ setStatus("This browser has no voice for Zoltar, but the card still speaks for itself."); return; }
+    if(synth.speaking || synth.pending){ try{ synth.cancel(); }catch(e){} }
+    var u=new SpeechSynthesisUtterance(text);
+    var v=pickVoice(); if(v) u.voice=v;
+    u.lang=(v&&v.lang)||"en-US";
+    if(f==="sassy"){ u.pitch=0.72; u.rate=0.94; }
+    else if(f==="sweet"){ u.pitch=0.8; u.rate=0.88; }
+    else { u.pitch=0.55; u.rate=0.82; }
+    u.volume=1;
+    cabinet.classList.add("speaking");
+    setStatus("Zoltar is speaking\u2026");
+    var done=function(){
+      cabinet.classList.remove("speaking");
+      if(speakTimer){ clearTimeout(speakTimer); speakTimer=null; }
+      if(statusTimer){ clearTimeout(statusTimer); statusTimer=null; }
+    };
+    u.onend=function(){ done(); setStatus("The card is yours. Ask again whenever fate calls."); };
+    u.onerror=function(ev){
+      done();
+      if(ev && (ev.error==="canceled" || ev.error==="interrupted")) return;
+      setStatus("Zoltar\u2019s voice was blocked. Check your volume and silent switch, then tap \u201CHear fortune.\u201D");
+    };
+    /* if nothing actually started, say so instead of leaving silence */
+    if(statusTimer) clearTimeout(statusTimer);
+    statusTimer=setTimeout(function(){
+      if(synth && !synth.speaking && !synth.pending){
+        cabinet.classList.remove("speaking");
+        setStatus("Zoltar stayed silent \u2014 check your volume and silent switch, then tap \u201CHear fortune.\u201D");
+      }
+    },1600);
+    /* safety: never leave his mouth moving forever */
+    if(speakTimer) clearTimeout(speakTimer);
+    speakTimer=setTimeout(done, Math.max(6000, text.length*130));
+    synth.speak(u);
+  }
+  function fortuneSpeech(card, withIntro){
+    var parts=[];
+    if(withIntro) parts.push("Ahh\u2026 Zoltar sees.");
+    if(card.stamp) parts.push("The answer is "+card.stamp.toLowerCase()+".");
+    parts.push(card.fortune);
+    parts.push("Your lucky numbers are "+card.numbers.join(", ")+".");
+    return parts.join(" ");
+  }
+
+  function setStatus(t){ statusEl.textContent=t; }
+
+  /* ---------- asking ---------- */
+  function ask(){
+    if(asking) return;
+    var q=qInput.value.trim();
+    if(!q){
+      qInput.classList.remove("shake"); void qInput.offsetWidth; qInput.classList.add("shake");
+      qInput.focus();
+      setStatus("Zoltar needs a question first. Whisper it into the box above.");
+      return;
+    }
+    asking=true; askBtn.disabled=true;
+    var token=++askToken;
+    var stamp=isYesNo(q) ? (Math.random()<0.5?"YES":"NO") : null;
+    var card={ question:q, fortune:pickFortune(flavor), stamp:stamp,
+               numbers:luckyNumbers(), flavor:flavor };
+
+    /* voice starts right here, inside the tap — the coin and lights
+       play while his opening words cover the card's journey out */
+    speak(fortuneSpeech(card,true), flavor);
+
+    cabinet.classList.add("asking");
+    coin.classList.remove("drop"); void coin.offsetWidth; coin.classList.add("drop");
+    cardTray.classList.remove("open");
+    hearBtn.hidden=true;
+    if(voiceOn && synth) setStatus("Zoltar is speaking\u2026");
+    else setStatus("The crystal ball is swirling\u2026");
+
+    setTimeout(function(){
+      if(token!==askToken) return;
+      cabinet.classList.remove("asking");
+      current=card;
+      history.unshift(card);
+      renderCard(card);
+      renderHistory();
+      cardTray.classList.add("open");
+      asking=false; askBtn.disabled=false;
+      if(!voiceOn) setStatus("Your card is out. Zoltar\u2019s voice is off \u2014 flip the toggle to hear him.");
+    }, reduced?220:820);
+  }
+  function renderCard(card){
+    hearBtn.hidden=false;
+    cardQ.textContent="\u201C"+card.question+"\u201D";
+    cardFortune.textContent=card.fortune;
+    if(card.stamp){
+      stampEl.textContent=card.stamp;
+      stampEl.className="stamp show "+card.stamp.toLowerCase();
+    }else{
+      stampEl.textContent=""; stampEl.className="stamp";
+    }
+    cardNums.innerHTML="";
+    card.numbers.forEach(function(n){
+      var s=document.createElement("span"); s.className="num"; s.textContent=n; cardNums.appendChild(s);
+    });
+  }
+  function renderHistory(){
+    historyList.innerHTML="";
+    histEmpty.style.display=history.length?"none":"";
+    clearBtn.disabled=!history.length && !current && !qInput.value.trim();
+    history.forEach(function(card){
+      var li=document.createElement("li"); li.className="hist-item";
+      var hq=document.createElement("p"); hq.className="hq"; hq.textContent="\u201C"+card.question+"\u201D";
+      var hf=document.createElement("p"); hf.className="hf"; hf.textContent=card.fortune;
+      var meta=document.createElement("div"); meta.className="hmeta";
+      var f=document.createElement("span"); f.textContent=card.flavor; meta.appendChild(f);
+      if(card.stamp){
+        var st=document.createElement("span");
+        st.className=card.stamp==="YES"?"hy":"hn";
+        st.textContent="Zoltar said "+card.stamp; meta.appendChild(st);
+      }
+      var nums=document.createElement("span");
+      nums.textContent="Lucky: "+card.numbers.join(" \u00B7 "); meta.appendChild(nums);
+      li.appendChild(hq); li.appendChild(hf); li.appendChild(meta);
+      historyList.appendChild(li);
+    });
+  }
+
+  askBtn.addEventListener("click", ask);
+  qInput.addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ e.preventDefault(); ask(); }
+  });
+  qInput.addEventListener("input", function(){
+    clearBtn.disabled=!history.length && !current && !qInput.value.trim();
+  });
+  $("examples").addEventListener("click", function(e){
+    var t=e.target.closest(".chip"); if(!t) return;
+    qInput.value=t.textContent.trim();
+    qInput.dispatchEvent(new Event("input"));
+    askBtn.focus();
+  });
+
+  /* flavors */
+  var flavorBtns=document.querySelectorAll(".flavor");
+  flavorBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      flavor=btn.getAttribute("data-flavor");
+      flavorBtns.forEach(function(b){ b.setAttribute("aria-checked", b===btn?"true":"false"); });
+      var lines={mystical:"Mystical it is. The moon leans closer.",
+                 sassy:"Sassy it is. Zoltar cracks his knuckles.",
+                 sweet:"Sweet it is. Zoltar softens, just a little."};
+      setStatus(lines[flavor]);
+    });
+  });
+
+  /* voice controls */
+  voiceToggle.addEventListener("click", function(){
+    voiceOn=!voiceOn;
+    voiceToggle.setAttribute("aria-pressed", voiceOn?"true":"false");
+    voiceLabel.textContent=voiceOn?"Voice on":"Voice off";
+    if(!voiceOn){ stopSpeaking(); setStatus("Zoltar\u2019s voice is off. The cards will do the talking."); }
+    else setStatus("Zoltar\u2019s voice is on. He will read your next fortune aloud.");
+  });
+  testVoiceBtn.addEventListener("click", function(){
+    if(!voiceOn){ setStatus("His voice is switched off \u2014 flip the toggle, then try again."); return; }
+    speak("I am Zoltar. Ask, and fate shall answer.", flavor);
+  });
+  hearBtn.addEventListener("click", function(){
+    if(!current) return;
+    if(!voiceOn){ setStatus("His voice is switched off \u2014 flip the toggle to hear the fortune."); return; }
+    speak(fortuneSpeech(current,false), current.flavor);
+  });
+
+  /* clear everything from this visit */
+  clearBtn.addEventListener("click", function(){
+    askToken++;
+    asking=false; askBtn.disabled=false;
+    stopSpeaking();
+    history=[]; current=null;
+    qInput.value="";
+    cardTray.classList.remove("open");
+    hearBtn.hidden=true;
+    cabinet.classList.remove("asking");
+    renderHistory();
+    setStatus("All cleared. Zoltar remembers nothing \u2014 ask him something new.");
+    qInput.focus();
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
