@@ -359,6 +359,38 @@
     .fortune-card{ padding:17px 16px 15px; }
     .fortune-card .fc-fortune{ font-size:18.5px; }
   }
+
+  /* Phone: keep Zoltar and Ask on one screen */
+  @media (max-width:700px){
+    body{padding:6px 8px calc(26px + var(--bottom))}
+    .layout{gap:10px}
+    .cabinet{padding:7px 9px 9px;border-radius:120px 120px 18px 18px}
+    .sign{padding:3px 6px 0}
+    .sign .bulbs{gap:7px}
+    .bulb{width:8px;height:8px}
+    .sign h1{font-size:38px}
+    .sign .tag{margin-top:2px;font-size:9px}
+    .glass-row{margin-top:6px;justify-content:center}
+    .bulb-col{padding:8px 0}
+    .glass{flex:none;width:min(100%,calc(37dvh * .923));border-radius:105px 105px 12px 12px}
+    .base{margin-top:7px;padding:8px 10px 9px}
+    .plaque{padding:6px 4px;font-size:12px}
+    .coin-slot{width:44px}
+    .coin-slot .slot{height:30px}
+    .card-slot{margin-top:8px;height:11px}
+    .panel{padding:12px 12px 11px}
+    .panel h2{font-size:16px;margin-bottom:7px}
+    .panel .sub,.examples{display:none}
+    .q-label{margin-bottom:5px}
+    .q-input{min-height:48px;padding:10px 12px;font-size:17px}
+    .flavors{margin-top:11px}
+    .flavor{min-height:50px;padding:7px 4px}
+    .flavor .fname{font-size:13.5px}
+    .flavor .fdesc{font-size:11px}
+    .ask-btn{min-height:54px;margin-top:12px;font-size:17px}
+    .voice-row{margin-top:10px}
+    .status{min-height:0;margin-top:8px}
+  }
   @media (prefers-reduced-motion: reduce){
     .figure,.plume,.ball-stars,.twinkle,.bulb{ animation:none !important; }
     .cabinet.speaking .figure{ animation:none !important; }
@@ -842,6 +874,9 @@
        play while his opening words cover the card's journey out */
     speak(fortuneSpeech(card,true), flavor);
 
+    /* Bring the whole cabinet back into view instantly, before the
+       coin drops, so nothing happens off-screen. */
+    cabinet.scrollIntoView({behavior:"auto",block:"start"});
     cabinet.classList.add("asking");
     coin.classList.remove("drop"); void coin.offsetWidth; coin.classList.add("drop");
     cardTray.classList.remove("open");
